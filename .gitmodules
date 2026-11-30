@@ -25,3 +25,7 @@
 	path = gateway/vetorsmart
 	url = https://github.com/brasilgb/vetorsmart.git
 	branch = main
+[submodule "gateway/vetorml"]
+	path = gateway/vetorml
+	url = https://github.com/brasilgb/vetorml.git
+	branch = main

@@ -26,13 +26,13 @@ services:
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
       - ./volumes/vetorml-knowledge:/run/vetorml-knowledge:ro
-    image: vetorleads:main-156cdf0
+    image: vetorleads:main-c38b55d
     pull_policy: never
   vetorleads-worker:
     environment:
       <<: *vetorml-shadow
       SUPPORT_AUTOMATION_WHATSAPP_DELIVERY_ENABLED: "false"
-    image: vetorleads:main-156cdf0
+    image: vetorleads:main-c38b55d
     pull_policy: never
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
@@ -48,7 +48,7 @@ services:
     environment:
       <<: *vetorml-shadow
       SUPPORT_AUTOMATION_WHATSAPP_DELIVERY_ENABLED: "false"
-    image: vetorleads:main-156cdf0
+    image: vetorleads:main-c38b55d
     pull_policy: never
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
@@ -62,11 +62,21 @@ services:
       start_period: 20s
 
   vetoros:
-    image: vetoros:main-494134ad
+    image: vetoros:main-05b16a18
     pull_policy: never
   vetoros-worker:
-    image: vetoros:main-494134ad
+    image: vetoros:main-05b16a18
     pull_policy: never
   vetoros-scheduler:
-    image: vetoros:main-494134ad
+    image: vetoros:main-05b16a18
+    pull_policy: never
+  # VETORML-13: VetorSales fixado na imagem do commit, como VetorLeads e VetorOS (rollback: infra-abrasil-vetorsales*:rollback-401c1e6).
+  vetorsales:
+    image: vetorsales:main-248d3d4
+    pull_policy: never
+  vetorsales-worker:
+    image: vetorsales:main-248d3d4
+    pull_policy: never
+  vetorsales-scheduler:
+    image: vetorsales:main-248d3d4
     pull_policy: never

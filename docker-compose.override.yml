@@ -12,6 +12,11 @@ x-vetorml-shadow: &vetorml-shadow
   VETORML_KNOWLEDGE_TOKEN_FILE: /run/vetorml-knowledge/sync.token
   VETORML_KNOWLEDGE_TENANT: platform
   VETORML_KNOWLEDGE_BASE_ID: "4"
+  # VETORML-12 (autorizado em 01/12/2026): assistente de ajuda, credencial só de leitura e perfil calibrado no VetorML.
+  VETORML_ASSISTANT_ENABLED: "true"
+  VETORML_ASSISTANT_URL: http://vetorml-api:8000
+  VETORML_ASSISTANT_TOKEN_FILE: /run/vetorml-knowledge/assistant.token
+  VETORML_ASSISTANT_BASE_ID: "4"
 
 services:
   vetorleads:
@@ -21,13 +26,13 @@ services:
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
       - ./volumes/vetorml-knowledge:/run/vetorml-knowledge:ro
-    image: vetorleads:main-afb675b
+    image: vetorleads:main-156cdf0
     pull_policy: never
   vetorleads-worker:
     environment:
       <<: *vetorml-shadow
       SUPPORT_AUTOMATION_WHATSAPP_DELIVERY_ENABLED: "false"
-    image: vetorleads:main-afb675b
+    image: vetorleads:main-156cdf0
     pull_policy: never
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
@@ -43,7 +48,7 @@ services:
     environment:
       <<: *vetorml-shadow
       SUPPORT_AUTOMATION_WHATSAPP_DELIVERY_ENABLED: "false"
-    image: vetorleads:main-afb675b
+    image: vetorleads:main-156cdf0
     pull_policy: never
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro

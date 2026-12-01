@@ -17,6 +17,11 @@ x-vetorml-shadow: &vetorml-shadow
   VETORML_ASSISTANT_URL: http://vetorml-api:8000
   VETORML_ASSISTANT_TOKEN_FILE: /run/vetorml-knowledge/assistant.token
   VETORML_ASSISTANT_BASE_ID: "4"
+  # VETORML-14 (autorizado em 01/12/2026): base comercial por empresa (credencial por tenant em
+  # /run/vetorml-commercial/<tenant>.token; só o tenant 1). Resposta automática comercial continua desligada.
+  VETORML_COMMERCIAL_ENABLED: "true"
+  VETORML_COMMERCIAL_URL: http://vetorml-api:8000
+  VETORML_COMMERCIAL_TENANT_TOKEN_DIRECTORY: /run/vetorml-commercial
 
 # VETORML-13 (autorizado em 01/12/2026): sincronização do manual do VetorOS (base 5) e do VetorSales (base 6) com o
 # VetorML, cada um com credencial própria.
@@ -53,6 +58,7 @@ services:
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
       - ./volumes/vetorml-knowledge:/run/vetorml-knowledge:ro
+      - ./volumes/vetorml-commercial:/run/vetorml-commercial:ro
     image: vetorleads:main-53807ce
     pull_policy: never
   vetorleads-worker:
@@ -64,6 +70,7 @@ services:
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
       - ./volumes/vetorml-knowledge:/run/vetorml-knowledge:ro
+      - ./volumes/vetorml-commercial:/run/vetorml-commercial:ro
       - ./scripts/vetorleads-process-health.php:/opt/infra/vetorleads-process-health.php:ro
     healthcheck:
       test: [CMD, php, /opt/infra/vetorleads-process-health.php, 'queue:work']
@@ -80,6 +87,7 @@ services:
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
       - ./volumes/vetorml-knowledge:/run/vetorml-knowledge:ro
+      - ./volumes/vetorml-commercial:/run/vetorml-commercial:ro
       - ./scripts/vetorleads-process-health.php:/opt/infra/vetorleads-process-health.php:ro
     healthcheck:
       test: [CMD, php, /opt/infra/vetorleads-process-health.php, 'schedule:work']

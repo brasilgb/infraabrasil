@@ -18,6 +18,21 @@ x-vetorml-shadow: &vetorml-shadow
   VETORML_ASSISTANT_TOKEN_FILE: /run/vetorml-knowledge/assistant.token
   VETORML_ASSISTANT_BASE_ID: "4"
 
+# VETORML-13 (autorizado em 01/12/2026): sincronização do manual do VetorOS (base 5) e do VetorSales (base 6) com o
+# VetorML, cada um com credencial própria. O assistente continua desligado.
+x-vetoros-knowledge: &vetoros-knowledge
+  VETORML_KNOWLEDGE_SYNC_ENABLED: "true"
+  VETORML_KNOWLEDGE_URL: http://vetorml-api:8000
+  VETORML_KNOWLEDGE_TOKEN_FILE: /run/vetorml-knowledge/sync.token
+  VETORML_KNOWLEDGE_TENANT: platform
+  VETORML_KNOWLEDGE_BASE_ID: "5"
+x-vetorsales-knowledge: &vetorsales-knowledge
+  VETORML_KNOWLEDGE_SYNC_ENABLED: "true"
+  VETORML_KNOWLEDGE_URL: http://vetorml-api:8000
+  VETORML_KNOWLEDGE_TOKEN_FILE: /run/vetorml-knowledge/sync.token
+  VETORML_KNOWLEDGE_TENANT: platform
+  VETORML_KNOWLEDGE_BASE_ID: "6"
+
 services:
   vetorleads:
     environment:
@@ -64,19 +79,43 @@ services:
   vetoros:
     image: vetoros:main-05b16a18
     pull_policy: never
+    environment:
+      <<: *vetoros-knowledge
+    volumes:
+      - ./volumes/vetorml-knowledge-vetoros:/run/vetorml-knowledge:ro
   vetoros-worker:
     image: vetoros:main-05b16a18
     pull_policy: never
+    environment:
+      <<: *vetoros-knowledge
+    volumes:
+      - ./volumes/vetorml-knowledge-vetoros:/run/vetorml-knowledge:ro
   vetoros-scheduler:
     image: vetoros:main-05b16a18
     pull_policy: never
+    environment:
+      <<: *vetoros-knowledge
+    volumes:
+      - ./volumes/vetorml-knowledge-vetoros:/run/vetorml-knowledge:ro
   # VETORML-13: VetorSales fixado na imagem do commit, como VetorLeads e VetorOS (rollback: infra-abrasil-vetorsales*:rollback-401c1e6).
   vetorsales:
     image: vetorsales:main-248d3d4
     pull_policy: never
+    environment:
+      <<: *vetorsales-knowledge
+    volumes:
+      - ./volumes/vetorml-knowledge-vetorsales:/run/vetorml-knowledge:ro
   vetorsales-worker:
     image: vetorsales:main-248d3d4
     pull_policy: never
+    environment:
+      <<: *vetorsales-knowledge
+    volumes:
+      - ./volumes/vetorml-knowledge-vetorsales:/run/vetorml-knowledge:ro
   vetorsales-scheduler:
     image: vetorsales:main-248d3d4
     pull_policy: never
+    environment:
+      <<: *vetorsales-knowledge
+    volumes:
+      - ./volumes/vetorml-knowledge-vetorsales:/run/vetorml-knowledge:ro

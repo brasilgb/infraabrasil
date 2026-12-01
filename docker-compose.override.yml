@@ -10,13 +10,13 @@ services:
       SUPPORT_AUTOMATION_WHATSAPP_DELIVERY_ENABLED: "false"
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
-    image: vetorleads:main-c1ca23c
+    image: vetorleads:main-0821e18
     pull_policy: never
   vetorleads-worker:
     environment:
       <<: *vetorml-shadow
       SUPPORT_AUTOMATION_WHATSAPP_DELIVERY_ENABLED: "false"
-    image: vetorleads:main-c1ca23c
+    image: vetorleads:main-0821e18
     pull_policy: never
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
@@ -31,7 +31,7 @@ services:
     environment:
       <<: *vetorml-shadow
       SUPPORT_AUTOMATION_WHATSAPP_DELIVERY_ENABLED: "false"
-    image: vetorleads:main-c1ca23c
+    image: vetorleads:main-0821e18
     pull_policy: never
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro

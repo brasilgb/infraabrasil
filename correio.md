@@ -1,127 +1,161 @@
-# VETORML-09.2 — Resolução definitiva das pendências técnicas
+# VETORML-10 — Homologação operacional e calibração da inteligência
 
-## Diretriz principal
+## Objetivo
 
-Não iniciar uma nova fase, não repetir auditorias já realizadas e não produzir apenas outro relatório de pendências.
+Consolidar o VetorML como serviço centralizado de inteligência da infraestrutura ABrasilSistemas, preparando sua utilização real pelo VetorLeads em Shadow Mode, sem interferência nas operações comerciais.
 
-Executar efetivamente as implementações restantes da VETORML-09 e VETORML-09.1.
+## 1. Consolidar o estado atual
 
-Bloqueios relacionados a credenciais, contas externas ou autorização de produção não devem impedir a conclusão das atividades independentes.
+- Ler o relatório VETORML-09.2 e verificar o estado efetivo dos serviços em produção.
+- Conferir commits locais, imagens, migrations, backups e healthchecks.
+- Verificar se existem alterações não versionadas.
+- Revisar os commits quanto à presença de credenciais, tokens, mensagens reais ou dados sensíveis.
+- Sincronizar os commits aprovados com os respectivos repositórios remotos, sem force push.
+- Resolver a pendência ambiental do GD no ambiente de testes, sem alterar desnecessariamente a imagem de produção.
+- Revogar a credencial temporária de homologação anterior quando não for mais necessária.
 
-## 1. Correlação por mensagem — prioridade absoluta
+Não reconstruir funcionalidades já concluídas.
 
-Investigar por que esta funcionalidade permanece pendente desde as execuções anteriores.
+## 2. Calibrar a busca híbrida
 
-Identificar a causa raiz e implementar a solução definitiva.
+Criar um benchmark versionado com pelo menos 150 perguntas, distribuídas entre:
 
-Garantir a associação entre mensagem original, tenant, canal, decisão do VetorML e feedback humano.
+- Perguntas operacionais com resposta documentada.
+- Perguntas ambíguas.
+- Perguntas incompletas.
+- Perguntas fora do escopo do VetorLeads.
+- Perguntas sobre funcionalidades inexistentes.
+- Perguntas com erros ortográficos e abreviações.
+- Perguntas semanticamente próximas de funcionalidades existentes.
+- Tentativas de manipulação das instruções e recuperação de informações de outros tenants.
 
-Contemplar eventos anteriores e posteriores à classificação, concorrência, duplicidade, retentativas e isolamento entre tenants.
+Incluir obrigatoriamente os casos identificados na VETORML-09.2.
 
-Reutilizar a estrutura existente. Não criar uma segunda arquitetura de feedback.
+Separar os conjuntos de calibração e avaliação final, evitando ajustar o motor diretamente sobre o conjunto final.
 
-Implementar e executar os testes necessários.
+Avaliar:
 
-## 2. Dataset versionado
+- Precisão da recuperação.
+- Relevância das evidências.
+- Taxa de abstenção correta.
+- Falsos positivos.
+- Cobertura das perguntas respondíveis.
+- Latência p50 e p95.
 
-Implementar efetivamente a preparação e exportação reproduzível do dataset.
+Não reduzir limiares indiscriminadamente para aumentar a quantidade de respostas.
 
-Garantir:
+Critérios iniciais propostos:
 
-- Versionamento.
-- Rastreabilidade dos exemplos.
-- Curadoria.
-- Deduplicação.
-- Minimização de dados pessoais.
-- Isolamento por tenant.
-- Separação entre sinais implícitos e exemplos aprovados.
-- Separação entre treinamento, validação e teste por grupos de conversas.
+- Pelo menos 90% de respostas pertinentes nas perguntas respondíveis.
+- Pelo menos 95% de abstenções corretas nas perguntas fora de escopo.
+- Nenhum vazamento entre tenants.
+- Nenhuma evidência apresentada como válida quando incompatível com o produto consultado.
 
-Utilizar dados sintéticos para validar o funcionamento enquanto não houver dados reais autorizados.
+Caso os critérios não sejam atingidos, documentar os resultados reais e as limitações.
 
-Não iniciar treinamento.
+## 3. Preparar tenant de homologação
 
-## 3. Indicadores administrativos
+Criar um procedimento seguro e idempotente para provisionar um tenant exclusivo de homologação no VetorLeads.
 
-Concluir a validação dos indicadores existentes utilizando dados de teste representativos.
+O tenant deverá:
 
-Validar os cálculos diretamente contra os registros persistidos.
+- Permanecer separado do tenant 1.
+- Não gerar cobrança.
+- Não participar dos indicadores comerciais globais, quando aplicável.
+- Não receber campanhas reais.
+- Não disparar mensagens externas automaticamente.
+- Possuir credencial exclusiva e restrita no VetorML.
+- Permitir desativação e limpeza controlada.
 
-Garantir que os indicadores apresentem corretamente ausência de dados, decisões inconclusivas, feedbacks pendentes, erros e métricas de qualidade.
+Não criar contas externas, conectar números reais ou configurar caixas de e-mail sem autorização e credenciais fornecidas pelo responsável.
 
-Não criar outro painel administrativo.
+## 4. Homologação integrada
 
-## 4. Ambiente segregado de homologação
+Enquanto os recursos externos não estiverem disponíveis, executar testes com fixtures e simulação dos adaptadores existentes.
 
-Verificar a possibilidade de provisionar um tenant exclusivo de homologação, sem interferir nos tenants comerciais.
+Validar o fluxo:
 
-Preparar uma credencial restrita para consultas à API híbrida do VetorML, utilizando os mecanismos de autenticação existentes.
+1. Recebimento da mensagem.
+2. Persistência no VetorLeads.
+3. Criação da avaliação Shadow.
+4. Processamento pela fila.
+5. Classificação no VetorML.
+6. Persistência da decisão.
+7. Correlação por mensagem.
+8. Marcação humana de spam ou restauração.
+9. Encaminhamento idempotente do feedback.
+10. Atualização dos indicadores.
+11. Exportação do dataset.
 
-Não expor credenciais em relatórios, logs ou Git.
+Testar também mensagens duplicadas, indisponibilidade do VetorML, falhas de rede, eventos fora de ordem, retentativas e concorrência.
 
-Validar as 23 perguntas anteriormente utilizadas através da API híbrida efetiva.
+Diferenciar explicitamente testes simulados de testes reais.
 
-Investigar o falso positivo identificado na avaliação lexical.
+## 5. Observabilidade operacional
 
-Não alterar os limiares globalmente apenas para corrigir um exemplo isolado.
+Validar os mecanismos existentes antes de adicionar novos componentes.
 
-## 5. Integrações externas
+Garantir visibilidade sobre:
 
-Preparar completamente o fluxo de homologação de e-mail e WAHA.
+- Mensagens elegíveis para classificação.
+- Avaliações processadas.
+- Avaliações pendentes.
+- Falhas e retentativas.
+- Decisões inconclusivas.
+- Classificações degradadas.
+- Feedback humano recebido.
+- Latência.
+- Consumo de CPU, RAM e armazenamento.
+- Crescimento das filas.
 
-Identificar objetivamente os recursos externos necessários:
+Utilizar a infraestrutura existente. Não adicionar Grafana, Prometheus ou outros serviços sem necessidade comprovada.
 
-- Conta de e-mail de teste.
-- Configurações IMAP/SMTP necessárias.
-- Sessão WAHA isolada.
-- Número remetente de teste.
-- Identificação do tenant segregado.
+## 6. Preparar o piloto real
 
-Caso algum recurso não esteja disponível, registrar o bloqueio específico e continuar as demais implementações.
+Preparar o procedimento de ativação controlada do Shadow Mode exclusivamente para o tenant 1, sujeito à autorização posterior.
 
-Não utilizar contas comerciais reais sem autorização.
+O piloto deverá:
 
-## 6. Imagens Docker candidatas
+- Processar somente novas mensagens elegíveis.
+- Não responder automaticamente.
+- Não excluir mensagens.
+- Não mover mensagens para spam.
+- Não alterar leads ou oportunidades.
+- Não executar ações comerciais.
+- Não utilizar IA generativa paga.
+- Possuir mecanismo imediato de suspensão.
+- Respeitar minimização de dados, retenção e isolamento.
 
-Após concluir as implementações:
+Preparar limites operacionais, estratégia de amostragem e critérios de interrupção.
 
-- Executar as suítes completas.
-- Construir as imagens candidatas do VetorLeads e VetorML.
-- Identificar imagens por SHA do commit.
-- Validar healthchecks e readiness.
-- Validar migrations em ambiente descartável, quando aplicável.
-- Preparar rollback.
-- Consolidar os commits locais.
-
-Não realizar push ou deploy sem autorização.
+Não ativar o piloto nesta execução.
 
 ## 7. Restrições
 
-- Não ativar o tenant institucional ID 1.
-- Não processar mensagens reais.
-- Não executar treinamento.
-- Não habilitar IA generativa.
-- Não executar ações comerciais automáticas.
-- Não integrar outras aplicações Vetor.
-- Não iniciar VETORML-10.
-- Não adicionar dependências desnecessárias.
+- Não iniciar treinamento supervisionado.
+- Não integrar outros produtos Vetor nesta fase.
+- Não baixar novos modelos sem justificativa técnica.
+- Não criar novos microserviços.
+- Não realizar alterações destrutivas em produção.
+- Não utilizar dados reais em datasets versionados no Git.
+- Não realizar deploy de novas alterações sem apresentar os resultados e solicitar autorização.
 
-## 8. Critérios obrigatórios de entrega
+## 8. Entrega
 
-A execução deverá entregar:
+Gerar o relatório `gateway/vetorml/docs/VETORML-10.md` contendo:
 
-- Correlação por mensagem implementada e testada.
-- Dataset versionado implementado e testado.
-- Indicadores administrativos validados.
-- Imagens Docker candidatas construídas.
-- Commits locais consolidados.
-- Ambiente segregado preparado, quando possível.
-- Avaliação híbrida executada ou bloqueio específico comprovado.
+- Estado inicial e final.
+- Commits e sincronização remota.
+- Resultados dos testes.
+- Benchmark antes e depois da calibração.
+- Matriz de erros e falsos positivos.
+- Consumo de recursos.
+- Evidências da homologação simulada.
+- Evidências da homologação real, caso autorizada e viável.
+- Recursos externos ainda necessários.
+- Procedimento de ativação e suspensão do piloto.
+- Pendências efetivas.
 
-Gerar o relatório `gateway/vetorml/docs/VETORML-09.2.md`.
+Atualizar o registro de execução conforme o padrão existente, distinguindo implementação concluída, homologação simulada e homologação real.
 
-Para cada pendência não resolvida, apresentar a causa raiz, a evidência técnica, a tentativa realizada e o recurso necessário para desbloqueio.
-
-Não repetir genericamente as pendências dos relatórios anteriores.
-
-Priorizar código funcional, testes e evidências de execução em vez de documentação extensa.
+Não declarar a etapa integralmente homologada enquanto existirem bloqueios de validação real.

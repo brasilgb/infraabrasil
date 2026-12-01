@@ -1,197 +1,127 @@
-# VETOROS-WAHA-FIX-01 — Corrigir conexão WhatsApp
+# VETORML-09.2 — Resolução definitiva das pendências técnicas
 
-## Objetivo
-Investigar e corrigir a falha de conexão WhatsApp apresentada em Configurações → Mensagens WhatsApp do VetorOS.
+## Diretriz principal
 
-**Erro apresentado:** "Não foi possível conectar. Verifique o serviço do WAHA e tente novamente."
+Não iniciar uma nova fase, não repetir auditorias já realizadas e não produzir apenas outro relatório de pendências.
 
-## 1. Diagnóstico obrigatório
+Executar efetivamente as implementações restantes da VETORML-09 e VETORML-09.1.
 
-- Verificar o estado do serviço WAHA na VPS.
-- Conferir a conectividade entre o container VetorOS e o WAHA.
-- Verificar URL interna do serviço, porta, API Key, autenticação e sessão configurada.
-- Consultar logs da API, do VetorOS e do WAHA.
-- Verificar incompatibilidade entre endpoints utilizados pelo VetorOS e a versão instalada do WAHA.
-- Identificar se o botão "Conectar WhatsApp" está chamando o endpoint correto.
-- Identificar se o erro ocorre no backend ou no frontend.
+Bloqueios relacionados a credenciais, contas externas ou autorização de produção não devem impedir a conclusão das atividades independentes.
 
-Não presumir que o WAHA esteja indisponível apenas pela mensagem da interface.
+## 1. Correlação por mensagem — prioridade absoluta
 
-## 2. Correção
+Investigar por que esta funcionalidade permanece pendente desde as execuções anteriores.
 
-Corrigir a causa identificada, preservando:
+Identificar a causa raiz e implementar a solução definitiva.
 
-- Integração existente do VetorChat/VetorLeads.
-- Sessões WhatsApp já configuradas.
-- Isolamento entre tenants.
-- Configurações e credenciais existentes.
-- Histórico de mensagens.
+Garantir a associação entre mensagem original, tenant, canal, decisão do VetorML e feedback humano.
 
-Não criar uma nova instalação WAHA nem alterar sessões existentes sem necessidade comprovada.
+Contemplar eventos anteriores e posteriores à classificação, concorrência, duplicidade, retentativas e isolamento entre tenants.
 
-## 3. Interface
+Reutilizar a estrutura existente. Não criar uma segunda arquitetura de feedback.
 
-Aprimorar a tela de configuração WhatsApp para exibir estados reais:
+Implementar e executar os testes necessários.
 
-- Conectado.
-- Desconectado.
-- Aguardando leitura do QR Code.
-- Inicializando sessão.
-- Erro de autenticação.
-- Serviço WAHA indisponível.
+## 2. Dataset versionado
 
-O botão "Conectar WhatsApp" deverá abrir o fluxo de conexão, apresentando o QR Code quando necessário.
+Implementar efetivamente a preparação e exportação reproduzível do dataset.
 
-Adicionar ações de atualizar status e desconectar com confirmação.
+Garantir:
 
-Nunca exibir chaves ou tokens na interface.
+- Versionamento.
+- Rastreabilidade dos exemplos.
+- Curadoria.
+- Deduplicação.
+- Minimização de dados pessoais.
+- Isolamento por tenant.
+- Separação entre sinais implícitos e exemplos aprovados.
+- Separação entre treinamento, validação e teste por grupos de conversas.
 
-## 4. Testes
+Utilizar dados sintéticos para validar o funcionamento enquanto não houver dados reais autorizados.
 
-Executar testes funcionais do fluxo de conexão, consulta de status e tratamento de erros.
+Não iniciar treinamento.
 
-Validar o funcionamento sem prejudicar as integrações existentes.
+## 3. Indicadores administrativos
 
-Não executar alterações em containers locais. Utilizar testes de código e os serviços existentes na VPS quando necessário.
+Concluir a validação dos indicadores existentes utilizando dados de teste representativos.
 
-Não insistir repetidamente em ferramentas de teste que estejam indisponíveis.
+Validar os cálculos diretamente contra os registros persistidos.
 
-## 5. Publicação
+Garantir que os indicadores apresentem corretamente ausência de dados, decisões inconclusivas, feedbacks pendentes, erros e métricas de qualidade.
 
-Após identificar e corrigir o problema, executar os testes viáveis e preparar a publicação.
+Não criar outro painel administrativo.
 
-Alterações operacionais na VPS devem preservar os demais serviços, sem reinicialização geral da infraestrutura ou exclusão de sessões.
+## 4. Ambiente segregado de homologação
 
-## 6. Relatório
+Verificar a possibilidade de provisionar um tenant exclusivo de homologação, sem interferir nos tenants comerciais.
 
-Registrar em `executed.md`:
+Preparar uma credencial restrita para consultas à API híbrida do VetorML, utilizando os mecanismos de autenticação existentes.
 
-- Causa raiz.
-- Arquivos alterados.
-- Configuração corrigida.
-- Testes executados e resultados.
-- Estado real da conexão WhatsApp.
-- Pendências, se existirem.
+Não expor credenciais em relatórios, logs ou Git.
 
-Priorizar a correção funcional. Não ampliar o escopo para refatorações desnecessárias.
+Validar as 23 perguntas anteriormente utilizadas através da API híbrida efetiva.
 
+Investigar o falso positivo identificado na avaliação lexical.
 
-# VETORCHAT-NATIVE-01 — Chat nativo do VetorLeads e correção da indisponibilidade
+Não alterar os limiares globalmente apenas para corrigir um exemplo isolado.
 
-## Objetivo
+## 5. Integrações externas
 
-Corrigir a indisponibilidade do chat no VetorLeads e tornar o WebChat um recurso nativo do produto, sem depender da configuração de widget externo, domínio autorizado ou instalação manual para seu próprio funcionamento.
+Preparar completamente o fluxo de homologação de e-mail e WAHA.
 
-Preservar a arquitetura multitenant do VetorChat e a integração compartilhada com o WAHA.
+Identificar objetivamente os recursos externos necessários:
 
-## 1. Diagnosticar a falha atual
+- Conta de e-mail de teste.
+- Configurações IMAP/SMTP necessárias.
+- Sessão WAHA isolada.
+- Número remetente de teste.
+- Identificação do tenant segregado.
 
-Investigar:
+Caso algum recurso não esteja disponível, registrar o bloqueio específico e continuar as demais implementações.
 
-- Por que o chat não está disponível no VetorLeads.
-- Se há conflito entre domínio do VetorLeads e domínio do widget.
-- Se a validação de domínio, chave pública ou tenant está bloqueando a instalação.
-- Se o próprio VetorLeads está tentando consumir seu widget como uma integração externa.
-- Se existem problemas com cookies, CORS, CSP, autenticação, sessões, API ou proxy.
-- Se o carregamento do WebChat está indevidamente condicionado ao estado do WAHA.
+Não utilizar contas comerciais reais sem autorização.
 
-Identificar a causa real antes de aplicar alterações.
+## 6. Imagens Docker candidatas
 
-## 2. Tornar o chat nativo
+Após concluir as implementações:
 
-Implementar o WebChat como funcionalidade própria do VetorLeads.
+- Executar as suítes completas.
+- Construir as imagens candidatas do VetorLeads e VetorML.
+- Identificar imagens por SHA do commit.
+- Validar healthchecks e readiness.
+- Validar migrations em ambiente descartável, quando aplicável.
+- Preparar rollback.
+- Consolidar os commits locais.
 
-Requisitos:
+Não realizar push ou deploy sem autorização.
 
-- Chat disponível automaticamente na landing page do VetorLeads.
-- Tenant institucional resolvido internamente pelo backend.
-- Não exigir cadastro manual do domínio do próprio produto.
-- Não exigir geração ou instalação manual de widget para o VetorLeads.
-- Não depender de WAHA para mensagens WebChat.
-- Reutilizar componentes, APIs e regras de negócio existentes.
-- Manter a identificação do produto de origem como `vetorleads`.
-- Preservar isolamento multitenant e segurança.
+## 7. Restrições
 
-A interface pública poderá utilizar o mesmo componente visual do widget externo, mas com inicialização interna segura.
+- Não ativar o tenant institucional ID 1.
+- Não processar mensagens reais.
+- Não executar treinamento.
+- Não habilitar IA generativa.
+- Não executar ações comerciais automáticas.
+- Não integrar outras aplicações Vetor.
+- Não iniciar VETORML-10.
+- Não adicionar dependências desnecessárias.
 
-Não criar um segundo motor de mensagens nem duplicar bancos, conversas ou lógica de atendimento.
+## 8. Critérios obrigatórios de entrega
 
-## 3. Central de atendimento no painel
+A execução deverá entregar:
 
-Verificar e ajustar a central de conversas existente para oferecer:
+- Correlação por mensagem implementada e testada.
+- Dataset versionado implementado e testado.
+- Indicadores administrativos validados.
+- Imagens Docker candidatas construídas.
+- Commits locais consolidados.
+- Ambiente segregado preparado, quando possível.
+- Avaliação híbrida executada ou bloqueio específico comprovado.
 
-- Conversas recebidas pelo WebChat.
-- Identificação do produto de origem.
-- Nome, telefone e WhatsApp do visitante, quando informados.
-- Histórico de mensagens.
-- Associação ao CRM.
-- Resposta humana.
-- Resposta automática, quando habilitada.
-- Transferência para atendente.
-- Indicadores de mensagens não lidas.
+Gerar o relatório `gateway/vetorml/docs/VETORML-09.2.md`.
 
-A central deve estar disponível ao tenant sem exigir configuração de instalação de widget.
+Para cada pendência não resolvida, apresentar a causa raiz, a evidência técnica, a tentativa realizada e o recurso necessário para desbloqueio.
 
-## 4. Preservar widget externo
+Não repetir genericamente as pendências dos relatórios anteriores.
 
-O widget externo continuará funcionando normalmente para:
-
-- ABrasil Sistemas.
-- VetorOS.
-- VetorSales.
-- Outros produtos.
-- Sites de tenants externos.
-
-Preservar a arquitetura existente:
-
-- Tenant ABrasil compartilhado entre seus produtos.
-- Identificação independente do produto de origem.
-- Chaves próprias para outros tenants.
-- Isolamento de conversas e dados por tenant.
-
-Não modificar contratos públicos da API sem compatibilidade.
-
-## 5. WhatsApp e WAHA
-
-Manter separação entre os canais:
-
-**WebChat:** funcionamento nativo, independente do WAHA.
-
-**WhatsApp:** integração com WAHA quando configurada e disponível.
-
-Uma falha no WAHA não pode impedir a abertura do chat web, o recebimento de mensagens ou o atendimento humano.
-
-Não criar sessões WAHA automaticamente nem utilizar credenciais de outro tenant.
-
-## 6. Experiência visual
-
-Adicionar o botão flutuante de chat no canto inferior direito da landing page do VetorLeads.
-
-Utilizar ícone de conversa, design profissional, responsivo e consistente com o produto.
-
-Evitar duplicidade de botões ou widgets.
-
-Dentro do painel, utilizar a central de atendimento já existente, corrigindo interfaces incompletas ou confusas, sem adicionar outro widget desnecessário.
-
-## 7. Testes e publicação
-
-Testar os fluxos essenciais:
-
-1. Visitante abre o chat público do VetorLeads.
-2. Visitante envia uma mensagem.
-3. Mensagem aparece na central do tenant correto.
-4. Atendente responde e visitante recebe a resposta.
-5. Conversa é associada ao CRM corretamente.
-6. Chat funciona com WAHA indisponível.
-7. Widget externo continua funcionando no VetorOS e na ABrasil.
-8. Tenant externo não acessa conversas de outro tenant.
-
-Não implementar em containers locais.
-
-Usar testes automatizados disponíveis. Caso o navegador de testes não funcione, registrar a limitação e executar testes alternativos viáveis, sem insistir indefinidamente.
-
-Corrigir e publicar mediante validação dos fluxos críticos, preservando os dados existentes.
-
-Registrar causa raiz, alterações e resultados em `executed.md`.
-
-**Prioridade: disponibilizar o chat funcional, não iniciar outra rodada de refatorações ou auditorias sem necessidade.**
+Priorizar código funcional, testes e evidências de execução em vez de documentação extensa.

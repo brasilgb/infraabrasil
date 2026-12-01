@@ -1,15 +1,25 @@
+x-vetorml-shadow: &vetorml-shadow
+  VETORML_SHADOW_ENABLED: "true"
+  VETORML_SHADOW_URL: http://vetorml-api:8000
+  VETORML_SHADOW_TENANT_TOKEN_DIRECTORY: /run/vetorml-shadow
+
 services:
   vetorleads:
     environment:
+      <<: *vetorml-shadow
       SUPPORT_AUTOMATION_WHATSAPP_DELIVERY_ENABLED: "false"
-    image: vetorleads:main-80b0cff
+    volumes:
+      - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
+    image: vetorleads:main-c1ca23c
     pull_policy: never
   vetorleads-worker:
     environment:
+      <<: *vetorml-shadow
       SUPPORT_AUTOMATION_WHATSAPP_DELIVERY_ENABLED: "false"
-    image: vetorleads:main-80b0cff
+    image: vetorleads:main-c1ca23c
     pull_policy: never
     volumes:
+      - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
       - ./scripts/vetorleads-process-health.php:/opt/infra/vetorleads-process-health.php:ro
     healthcheck:
       test: [CMD, php, /opt/infra/vetorleads-process-health.php, 'queue:work']
@@ -19,10 +29,12 @@ services:
       start_period: 20s
   vetorleads-scheduler:
     environment:
+      <<: *vetorml-shadow
       SUPPORT_AUTOMATION_WHATSAPP_DELIVERY_ENABLED: "false"
-    image: vetorleads:main-80b0cff
+    image: vetorleads:main-c1ca23c
     pull_policy: never
     volumes:
+      - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
       - ./scripts/vetorleads-process-health.php:/opt/infra/vetorleads-process-health.php:ro
     healthcheck:
       test: [CMD, php, /opt/infra/vetorleads-process-health.php, 'schedule:work']
@@ -32,11 +44,11 @@ services:
       start_period: 20s
 
   vetoros:
-    image: vetoros:main-a09e727f
+    image: vetoros:main-494134ad
     pull_policy: never
   vetoros-worker:
-    image: vetoros:main-a09e727f
+    image: vetoros:main-494134ad
     pull_policy: never
   vetoros-scheduler:
-    image: vetoros:main-a09e727f
+    image: vetoros:main-494134ad
     pull_policy: never

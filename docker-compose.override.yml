@@ -6,6 +6,12 @@ x-vetorml-shadow: &vetorml-shadow
   VETORML_SHADOW_FEEDBACK_ENABLED: "true"
   VETORML_SHADOW_SAMPLE_PERCENT: "25"
   VETORML_SHADOW_MAX_PER_HOUR: "60"
+  # VETORML-11 (autorizado em 01/12/2026): sincronização do manual com a base 4 do VetorML (credencial própria).
+  VETORML_KNOWLEDGE_SYNC_ENABLED: "true"
+  VETORML_KNOWLEDGE_URL: http://vetorml-api:8000
+  VETORML_KNOWLEDGE_TOKEN_FILE: /run/vetorml-knowledge/sync.token
+  VETORML_KNOWLEDGE_TENANT: platform
+  VETORML_KNOWLEDGE_BASE_ID: "4"
 
 services:
   vetorleads:
@@ -14,16 +20,18 @@ services:
       SUPPORT_AUTOMATION_WHATSAPP_DELIVERY_ENABLED: "false"
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
-    image: vetorleads:main-0821e18
+      - ./volumes/vetorml-knowledge:/run/vetorml-knowledge:ro
+    image: vetorleads:main-afb675b
     pull_policy: never
   vetorleads-worker:
     environment:
       <<: *vetorml-shadow
       SUPPORT_AUTOMATION_WHATSAPP_DELIVERY_ENABLED: "false"
-    image: vetorleads:main-0821e18
+    image: vetorleads:main-afb675b
     pull_policy: never
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
+      - ./volumes/vetorml-knowledge:/run/vetorml-knowledge:ro
       - ./scripts/vetorleads-process-health.php:/opt/infra/vetorleads-process-health.php:ro
     healthcheck:
       test: [CMD, php, /opt/infra/vetorleads-process-health.php, 'queue:work']
@@ -35,10 +43,11 @@ services:
     environment:
       <<: *vetorml-shadow
       SUPPORT_AUTOMATION_WHATSAPP_DELIVERY_ENABLED: "false"
-    image: vetorleads:main-0821e18
+    image: vetorleads:main-afb675b
     pull_policy: never
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
+      - ./volumes/vetorml-knowledge:/run/vetorml-knowledge:ro
       - ./scripts/vetorleads-process-health.php:/opt/infra/vetorleads-process-health.php:ro
     healthcheck:
       test: [CMD, php, /opt/infra/vetorleads-process-health.php, 'schedule:work']

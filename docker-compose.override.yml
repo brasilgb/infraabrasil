@@ -19,19 +19,31 @@ x-vetorml-shadow: &vetorml-shadow
   VETORML_ASSISTANT_BASE_ID: "4"
 
 # VETORML-13 (autorizado em 01/12/2026): sincronização do manual do VetorOS (base 5) e do VetorSales (base 6) com o
-# VetorML, cada um com credencial própria. O assistente continua desligado.
+# VetorML, cada um com credencial própria.
 x-vetoros-knowledge: &vetoros-knowledge
   VETORML_KNOWLEDGE_SYNC_ENABLED: "true"
   VETORML_KNOWLEDGE_URL: http://vetorml-api:8000
   VETORML_KNOWLEDGE_TOKEN_FILE: /run/vetorml-knowledge/sync.token
   VETORML_KNOWLEDGE_TENANT: platform
   VETORML_KNOWLEDGE_BASE_ID: "5"
+  # Assistente da Central de Ajuda (autorizado em 01/12/2026): credencial só de leitura, todos os tenants.
+  VETORML_ASSISTANT_ENABLED: "true"
+  VETORML_ASSISTANT_URL: http://vetorml-api:8000
+  VETORML_ASSISTANT_TOKEN_FILE: /run/vetorml-knowledge/assistant.token
+  VETORML_ASSISTANT_TENANT: platform
+  VETORML_ASSISTANT_BASE_ID: "5"
 x-vetorsales-knowledge: &vetorsales-knowledge
   VETORML_KNOWLEDGE_SYNC_ENABLED: "true"
   VETORML_KNOWLEDGE_URL: http://vetorml-api:8000
   VETORML_KNOWLEDGE_TOKEN_FILE: /run/vetorml-knowledge/sync.token
   VETORML_KNOWLEDGE_TENANT: platform
   VETORML_KNOWLEDGE_BASE_ID: "6"
+  # Assistente da Central de Ajuda (autorizado em 01/12/2026): credencial só de leitura, todos os tenants.
+  VETORML_ASSISTANT_ENABLED: "true"
+  VETORML_ASSISTANT_URL: http://vetorml-api:8000
+  VETORML_ASSISTANT_TOKEN_FILE: /run/vetorml-knowledge/assistant.token
+  VETORML_ASSISTANT_TENANT: platform
+  VETORML_ASSISTANT_BASE_ID: "6"
 
 services:
   vetorleads:

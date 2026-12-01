@@ -25,6 +25,13 @@
 - **Commits.** No VetorML: `e5f7d88`, `1bdaec9` e `344a6df`. No VetorLeads: `0821e18`. A imagem candidata é `vetorml-api:0.10.0-e5f7d88`, com padrões iguais aos da produção. A do VetorLeads é `vetorleads:main-0821e18`.
 - **Bloqueado.** A homologação real precisa de uma caixa de e-mail de teste, de uma sessão WAHA isolada, de um número remetente de teste e da autorização para criar o tenant sandbox.
 - **Push e deploy, 01/12/2026, autorizados pelo usuário.** Push sem force: VetorML `d889f7f..344a6df` e VetorLeads `c1ca23c..0821e18`. VetorML `0.10.0-e5f7d88`: sem migração (revisão 0006), backup prévio em `backups/daily/20261201/vetorml.pgdump`, perfil de busca padrão (igual ao anterior). VetorLeads `main-0821e18` nos 3 serviços: dump prévio em `backups/vetorleads_pre_migrate_vetorml10_20261201-131256.sql.gz` e migração `add_sandbox_to_tenants` aplicada, sem nenhuma pendente. Pós-deploy: todos `healthy`, `/ready` ok, site e assets 200, `vetorml:shadow-status` e `vetorml:homolog-tenant` disponíveis, tenant 1 com `sandbox=0` e nenhum erro nos logs. Para reverter, usar `gateway/vetorml/.env.bak-0.9.2-pre-0.10.0` e `docker-compose.override.yml.bak-20261201-vetorml10` (imagens `0.9.2-216a38f` e `main-c1ca23c`). No VetorLeads, rodar `migrate:rollback --step=1` com `-e APP_ENV=local` só nesse comando.
-- **Não feito.** O piloto não foi ativado, o tenant sandbox não foi criado e não houve treinamento nem uso de IA paga.
+- **Piloto ativado no tenant 1, 01/12/2026 às 13:21, com autorização do usuário.**
+  - **Credencial:** `vetorleads-piloto-1` (id 11) só para o tenant 1, com `decisions:evaluate`, `classification:classify` e `decisions:feedback`. O escopo responde 200 no tenant 1 e 403 no tenant 2. O segredo está em `gateway/vetorml/secrets/vetorleads-piloto-1.token` (0600) e foi instalado de forma atômica em `volumes/vetorml-shadow/1.token` (0440, root:33).
+  - **Limites no override:** feedback ligado, amostragem de 25% e teto de 60 mensagens por hora. O backup do override anterior está em `docker-compose.override.yml.bak-20261201-pre-piloto`.
+  - **Estado inicial:** 0 avaliações e fila vazia. Só o e-mail alimenta o piloto, porque o WhatsApp do tenant 1 está `failed` e o IMAP está `ok`.
+  - **Acompanhamento diário:** `docker compose exec vetorleads php artisan vetorml:shadow-status --tenant=1` e, em `gateway/vetorml`, `classification-metrics --application vetorleads --tenant 1`.
+  - **Suspensão imediata:** `rm volumes/vetorml-shadow/1.token` e depois `disable-client vetorleads-piloto-1`.
+  - **Critérios de interrupção:** os da seção 6 do relatório. Depois de 7 dias dentro dos limites, avaliar a amostragem de 100%.
+- **Não feito.** O tenant sandbox não foi criado, a homologação real continua bloqueada e não houve treinamento nem uso de IA paga.
 
 [Relatório VETORML-10](gateway/vetorml/docs/VETORML-10.md)

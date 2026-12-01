@@ -2,6 +2,10 @@ x-vetorml-shadow: &vetorml-shadow
   VETORML_SHADOW_ENABLED: "true"
   VETORML_SHADOW_URL: http://vetorml-api:8000
   VETORML_SHADOW_TENANT_TOKEN_DIRECTORY: /run/vetorml-shadow
+  # Piloto do tenant 1 (VETORML-10, autorizado em 01/12/2026): feedback ligado, 25% das mensagens, teto de 60/h.
+  VETORML_SHADOW_FEEDBACK_ENABLED: "true"
+  VETORML_SHADOW_SAMPLE_PERCENT: "25"
+  VETORML_SHADOW_MAX_PER_HOUR: "60"
 
 services:
   vetorleads:

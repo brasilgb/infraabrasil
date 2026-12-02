@@ -1,161 +1,43 @@
-# VETORML-10 — Homologação operacional e calibração da inteligência
+VETORLEADS — Ajustes da homologação e gaveta lateral de ajuda
 
-## Objetivo
+Trabalhe no projeto gateway/vetorleads, dentro da infra-abrasil. Leia o AGENTS.md, confira o estado do Git e localize as implementações atuais da ajuda, da extensão e do processamento de prospects. Faça alterações pontuais, reaproveite os componentes e serviços existentes e valide localmente sem Docker, usando o ambiente Laravel/MariaDB do projeto.
 
-Consolidar o VetorML como serviço centralizado de inteligência da infraestrutura ABrasilSistemas, preparando sua utilização real pelo VetorLeads em Shadow Mode, sem interferência nas operações comerciais.
+1. Ajuda em gaveta lateral direita
 
-## 1. Consolidar o estado atual
+Ao clicar em Ajuda ou usar a busca de ajuda, abra uma gaveta à direita com o conteúdo contextual da tela. Preserve a busca, o atalho Ctrl+K, os links internos do manual e a edição do manual no RootAdmin.
 
-- Ler o relatório VETORML-09.2 e verificar o estado efetivo dos serviços em produção.
-- Conferir commits locais, imagens, migrations, backups e healthchecks.
-- Verificar se existem alterações não versionadas.
-- Revisar os commits quanto à presença de credenciais, tokens, mensagens reais ou dados sensíveis.
-- Sincronizar os commits aprovados com os respectivos repositórios remotos, sem force push.
-- Resolver a pendência ambiental do GD no ambiente de testes, sem alterar desnecessariamente a imagem de produção.
-- Revogar a credencial temporária de homologação anterior quando não for mais necessária.
+A gaveta deve ser não modal. Evite backdrop, bloqueio de rolagem global e captura de foco que impeça trabalhar na página. Em desktop, a abertura da gaveta deve reorganizar o espaço disponível para manter menus, formulários e ações clicáveis, inclusive os botões fixos e rodapés de formulário. O conteúdo da gaveta deve ter rolagem própria.
 
-Não reconstruir funcionalidades já concluídas.
+Em telas estreitas, use um painel recolhível que preserve a busca, o artigo e a posição de leitura ao ser recolhido. Mantenha o formulário e seus valores durante abrir, fechar ou consultar outro artigo. Inclua botão Fechar com rótulo acessível, suporte a teclado e devolva o foco ao controle que abriu a ajuda quando fizer sentido.
 
-## 2. Calibrar a busca híbrida
+Aceite: abra um formulário, preencha um campo, abra a ajuda contextual e navegue pelo manual. Com a gaveta aberta em desktop, continue digitando, altere um seletor e use a ação de salvar. Repita por teclado e valide a navegação em tela estreita. Nenhum campo deve perder valor ao abrir ou recolher a ajuda.
 
-Criar um benchmark versionado com pelo menos 150 perguntas, distribuídas entre:
+2. Captação e processamento de prospects
 
-- Perguntas operacionais com resposta documentada.
-- Perguntas ambíguas.
-- Perguntas incompletas.
-- Perguntas fora do escopo do VetorLeads.
-- Perguntas sobre funcionalidades inexistentes.
-- Perguntas com erros ortográficos e abreviações.
-- Perguntas semanticamente próximas de funcionalidades existentes.
-- Tentativas de manipulação das instruções e recuperação de informações de outros tenants.
+Na homologação do tenant 1, a extensão importou 23 capturas. O lote para Vetor OS incluiu ainda um prospect fictício, totalizando 24 registros. O resultado foi 0 no CRM, 21 não elegíveis, 2 possíveis duplicidades, 1 pendência e 0 falhas. Vários registros exibiram “Produto incompatível” por falta de validação empresarial. A extensão também importou um registro chamado “Resultados”, apontado como possível duplicata de uma empresa.
 
-Incluir obrigatoriamente os casos identificados na VETORML-09.2.
+- Corrija a extração para ignorar cabeçalhos e elementos de interface. Valide a estrutura do resultado capturado e os campos de identificação disponíveis. Cubra a regressão com um exemplo que contenha o cabeçalho “Resultados” e uma empresa válida.
+- Revise o par “Resultados” e “Emibê Assistência Técnica de Celulares”. Confira as evidências usadas para sinalizar a duplicidade e cubra o caso com um teste. Preserve a identificação de duplicidades legítimas e o vínculo idempotente com leads existentes. Não descarte capturas automaticamente.
+- Diferencie “Validação empresarial pendente”, “Revisão comercial pendente”, “Dados insuficientes” e “Produto incompatível” de acordo com os resultados reais do backend. Exiba o motivo e a ação seguinte na lista e, quando já forem conhecidos, antes da confirmação individual. Use a mesma regra de elegibilidade no processamento individual e em lote.
+- Esclareça os estados “Analisado” e “Aguardando processamento”. A interface deve indicar qual etapa concluiu e o que ainda falta para entrar no CRM.
+- Investigue se “Processar leads” agenda a validação empresarial que é pré-requisito do CRM. Reproduza o caso Smart Workshop - Azenha com dados controlados. Confirme se “Validar empresa” enfileira a consulta e como o resultado volta para a tela. Se a validação puder ser agendada pelo fluxo assistido, reaproveite as filas existentes e mostre o andamento. Para casos que realmente exijam ação humana, apresente uma ação direta junto do motivo.
+- Preserve os critérios de validação. O processamento assistido não deve enviar mensagens, iniciar campanhas ou consumir créditos de IA.
 
-Separar os conjuntos de calibração e avaliação final, evitando ajustar o motor diretamente sobre o conjunto final.
+Aceite: importe uma empresa válida e um cabeçalho de interface. Apenas a empresa deve aparecer na lista. Processe um lote com uma empresa apta, uma pendente e uma duplicata real. Verifique a entrada da apta no CRM, o motivo da pendente e a identificação da duplicata. Reprocesse e confirme que não houve duplicação nem envio. A partir do lead apto, crie uma proposta em rascunho.
 
-Avaliar:
+3. Dashboard e navegação RootAdmin
 
-- Precisão da recuperação.
-- Relevância das evidências.
-- Taxa de abstenção correta.
-- Falsos positivos.
-- Cobertura das perguntas respondíveis.
-- Latência p50 e p95.
+- No mesmo período e com os mesmos filtros, o cartão mostrou 0 leads qualificados e o funil mostrou 1. Confira as consultas e o recorte de cada indicador. Se ambos representam a mesma métrica, corrija a divergência. Se representam situação atual e progressão, explicite isso nos rótulos. Valide com um lead que já avançou para venda.
+- No RootAdmin, “Ir ao dashboard” levou de volta ao painel administrativo. Confira o destino esperado por perfil. Se o destino for a visão geral administrativa, alinhe rótulo e navegação ao comportamento real. Valide com RootAdmin e usuário do tenant, preservando as permissões atuais.
 
-Não reduzir limiares indiscriminadamente para aumentar a quantidade de respostas.
+4. Entrega
 
-Critérios iniciais propostos:
+Execute os testes focados de captura, qualificação, processamento e deduplicação, além do build do frontend. Valide a gaveta no navegador em desktop, mobile e por teclado. Registre a causa confirmada de cada problema, os arquivos alterados, os comandos executados, seus resultados e as pendências reais. Use dados controlados para a jornada comercial e mantenha commit, push e deploy fora desta rodada.
 
-- Pelo menos 90% de respostas pertinentes nas perguntas respondíveis.
-- Pelo menos 95% de abstenções corretas nas perguntas fora de escopo.
-- Nenhum vazamento entre tenants.
-- Nenhuma evidência apresentada como válida quando incompatível com o produto consultado.
 
-Caso os critérios não sejam atingidos, documentar os resultados reais e as limitações.
+5. Validações complementares
 
-## 3. Preparar tenant de homologação
-
-Criar um procedimento seguro e idempotente para provisionar um tenant exclusivo de homologação no VetorLeads.
-
-O tenant deverá:
-
-- Permanecer separado do tenant 1.
-- Não gerar cobrança.
-- Não participar dos indicadores comerciais globais, quando aplicável.
-- Não receber campanhas reais.
-- Não disparar mensagens externas automaticamente.
-- Possuir credencial exclusiva e restrita no VetorML.
-- Permitir desativação e limpeza controlada.
-
-Não criar contas externas, conectar números reais ou configurar caixas de e-mail sem autorização e credenciais fornecidas pelo responsável.
-
-## 4. Homologação integrada
-
-Enquanto os recursos externos não estiverem disponíveis, executar testes com fixtures e simulação dos adaptadores existentes.
-
-Validar o fluxo:
-
-1. Recebimento da mensagem.
-2. Persistência no VetorLeads.
-3. Criação da avaliação Shadow.
-4. Processamento pela fila.
-5. Classificação no VetorML.
-6. Persistência da decisão.
-7. Correlação por mensagem.
-8. Marcação humana de spam ou restauração.
-9. Encaminhamento idempotente do feedback.
-10. Atualização dos indicadores.
-11. Exportação do dataset.
-
-Testar também mensagens duplicadas, indisponibilidade do VetorML, falhas de rede, eventos fora de ordem, retentativas e concorrência.
-
-Diferenciar explicitamente testes simulados de testes reais.
-
-## 5. Observabilidade operacional
-
-Validar os mecanismos existentes antes de adicionar novos componentes.
-
-Garantir visibilidade sobre:
-
-- Mensagens elegíveis para classificação.
-- Avaliações processadas.
-- Avaliações pendentes.
-- Falhas e retentativas.
-- Decisões inconclusivas.
-- Classificações degradadas.
-- Feedback humano recebido.
-- Latência.
-- Consumo de CPU, RAM e armazenamento.
-- Crescimento das filas.
-
-Utilizar a infraestrutura existente. Não adicionar Grafana, Prometheus ou outros serviços sem necessidade comprovada.
-
-## 6. Preparar o piloto real
-
-Preparar o procedimento de ativação controlada do Shadow Mode exclusivamente para o tenant 1, sujeito à autorização posterior.
-
-O piloto deverá:
-
-- Processar somente novas mensagens elegíveis.
-- Não responder automaticamente.
-- Não excluir mensagens.
-- Não mover mensagens para spam.
-- Não alterar leads ou oportunidades.
-- Não executar ações comerciais.
-- Não utilizar IA generativa paga.
-- Possuir mecanismo imediato de suspensão.
-- Respeitar minimização de dados, retenção e isolamento.
-
-Preparar limites operacionais, estratégia de amostragem e critérios de interrupção.
-
-Não ativar o piloto nesta execução.
-
-## 7. Restrições
-
-- Não iniciar treinamento supervisionado.
-- Não integrar outros produtos Vetor nesta fase.
-- Não baixar novos modelos sem justificativa técnica.
-- Não criar novos microserviços.
-- Não realizar alterações destrutivas em produção.
-- Não utilizar dados reais em datasets versionados no Git.
-- Não realizar deploy de novas alterações sem apresentar os resultados e solicitar autorização.
-
-## 8. Entrega
-
-Gerar o relatório `gateway/vetorml/docs/VETORML-10.md` contendo:
-
-- Estado inicial e final.
-- Commits e sincronização remota.
-- Resultados dos testes.
-- Benchmark antes e depois da calibração.
-- Matriz de erros e falsos positivos.
-- Consumo de recursos.
-- Evidências da homologação simulada.
-- Evidências da homologação real, caso autorizada e viável.
-- Recursos externos ainda necessários.
-- Procedimento de ativação e suspensão do piloto.
-- Pendências efetivas.
-
-Atualizar o registro de execução conforme o padrão existente, distinguindo implementação concluída, homologação simulada e homologação real.
-
-Não declarar a etapa integralmente homologada enquanto existirem bloqueios de validação real.
+- Central de mensagens: com uma mensagem [HOMOLOG], confirme a entrada pelo canal, a busca e o filtro. Teste arquivar e voltar à Entrada, marcar como spam e recuperar, mover para a Lixeira e restaurar. Confirme em qual pasta o item reaparece após cada operação. Repita com e-mail e WhatsApp se ambos estiverem disponíveis. Corrija o que falhar.
+- WhatsApp no RootAdmin: confira se a tela distingue o horário da última consulta do horário da última atividade da sessão. Valide com uma sessão conectada e outra desconectada em ambiente controlado.
+- Tenant 1: confirme se “Sem plano (legado)” e “Assinatura não informada” são estados esperados. Verifique se o acesso comercial segue a regra desse estado antes de propor alterações.
+- Jornada comercial: o aceite atual termina no rascunho. Complete um cenário controlado com envio a um destinatário de teste autorizado, visualização, aceite e registro da venda. Confirme o histórico no CRM e a atualização dos indicadores.

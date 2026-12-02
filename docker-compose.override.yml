@@ -59,13 +59,13 @@ services:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
       - ./volumes/vetorml-knowledge:/run/vetorml-knowledge:ro
       - ./volumes/vetorml-commercial:/run/vetorml-commercial:ro
-    image: vetorleads:main-849ca06
+    image: vetorleads:main-688eba5
     pull_policy: never
   vetorleads-worker:
     environment:
       <<: *vetorml-shadow
       SUPPORT_AUTOMATION_WHATSAPP_DELIVERY_ENABLED: "false"
-    image: vetorleads:main-849ca06
+    image: vetorleads:main-688eba5
     pull_policy: never
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
@@ -82,7 +82,7 @@ services:
     environment:
       <<: *vetorml-shadow
       SUPPORT_AUTOMATION_WHATSAPP_DELIVERY_ENABLED: "false"
-    image: vetorleads:main-849ca06
+    image: vetorleads:main-688eba5
     pull_policy: never
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro

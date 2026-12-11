@@ -29,3 +29,7 @@
 	path = gateway/vetorml
 	url = https://github.com/brasilgb/vetorml.git
 	branch = main
+[submodule "gateway/monitor"]
+	path = gateway/monitor
+	url = https://github.com/brasilgb/vetormonitor.git
+	branch = main

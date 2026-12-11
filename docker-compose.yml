@@ -18,6 +18,18 @@ x-laravel-environment: &laravel-environment
   QUEUE_CONNECTION: database
   CACHE_STORE: database
 
+# SMTP institucional único (contato@abrasilsistemas.com.br, smtp.hostinger.com:465 SSL) para todos os
+# serviços abrasil/vetor*. A senha fica só em ABRASIL_MAIL_PASSWORD no .env da VPS.
+x-abrasil-mail: &abrasil-mail
+  MAIL_MAILER: smtp
+  MAIL_SCHEME: smtps
+  MAIL_HOST: ${ABRASIL_MAIL_HOST:-smtp.hostinger.com}
+  MAIL_PORT: ${ABRASIL_MAIL_PORT:-465}
+  MAIL_ENCRYPTION: ${ABRASIL_MAIL_ENCRYPTION:-ssl}
+  MAIL_USERNAME: ${ABRASIL_MAIL_USERNAME:-contato@abrasilsistemas.com.br}
+  MAIL_PASSWORD: ${ABRASIL_MAIL_PASSWORD:-}
+  MAIL_FROM_ADDRESS: ${ABRASIL_MAIL_FROM_ADDRESS:-contato@abrasilsistemas.com.br}
+
 services:
   mysql:
     image: mysql:8.4
@@ -107,7 +119,7 @@ services:
     restart: unless-stopped
     env_file: ./gateway/vetoros/.env.example
     environment:
-      <<: *laravel-environment
+      <<: [*laravel-environment, *abrasil-mail]
       APP_ENV: production
       # Token do CRM ABrasil para /api/integrations/registration-check (só no VetorOS; vazio = endpoint nega tudo)
       CRM_REGISTRATION_CHECK_TOKEN: ${VETOROS_CRM_REGISTRATION_CHECK_TOKEN:-}
@@ -116,7 +128,6 @@ services:
       MP_WEBHOOK_TOKEN: ${MP_WEBHOOK_TOKEN:-}
       # SMTP institucional da plataforma (VETOR-STABILIZE-03): vem do .env da VPS, não do .env.example
       # do VetorOS. A senha fica só em ABRASIL_MAIL_PASSWORD. O SMTP de cada empresa continua no banco.
-      MAIL_MAILER: smtp
       ABRASIL_MAIL_HOST: ${ABRASIL_MAIL_HOST:-smtp.hostinger.com}
       ABRASIL_MAIL_PORT: ${ABRASIL_MAIL_PORT:-465}
       ABRASIL_MAIL_ENCRYPTION: ${ABRASIL_MAIL_ENCRYPTION:-ssl}
@@ -130,7 +141,7 @@ services:
       VETORCHAT_WIDGET_KEY: ${VETORCHAT_WIDGET_KEY:-}
       # A1 Monitor: Bearer de GET /api/internal/v1/monitor/connections (vazio = endpoint nega tudo)
       A1_MONITOR_API_TOKEN: ${VETOROS_A1_MONITOR_API_TOKEN:-}
-    volumes: [./volumes/vetoros:/var/www/html/storage/app/public, vetoros-build:/var/www/html/public/build]
+    volumes: [./volumes/vetoros:/var/www/html/storage/app/public, ./gateway/vetoros/public/storage:/var/www/html/public/storage, vetoros-build:/var/www/html/public/build]
     depends_on: {mysql: {condition: service_healthy}, waha: {condition: service_healthy}}
     networks: [infra-abrasil-network]
     healthcheck: {test: ["CMD-SHELL", "php-fpm -t >/dev/null 2>&1"], interval: 15s, timeout: 5s, retries: 5}
@@ -146,7 +157,7 @@ services:
     restart: unless-stopped
     env_file: ./gateway/abrasilsistemas/.env.example
     environment:
-      <<: *laravel-environment
+      <<: [*laravel-environment, *abrasil-mail]
       APP_ENV: production
       APP_DEBUG: "false"
       LOG_LEVEL: warning
@@ -208,7 +219,7 @@ services:
     restart: unless-stopped
     env_file: ./gateway/vetorleads/.env.example
     environment:
-      <<: *laravel-environment
+      <<: [*laravel-environment, *abrasil-mail]
       APP_NAME: VetorLeads
       APP_ENV: production
       APP_URL: ${VETORLEADS_APP_URL:-http://vetorleads.localhost}
@@ -228,21 +239,18 @@ services:
       A1_MONITOR_API_TOKEN: ${VETORLEADS_A1_MONITOR_API_TOKEN:-}
       # IA comercial: só a trava global vem do .env; a Secret Key é cadastrada no RootAdmin (/root/ai)
       COMMERCIAL_AI_ENABLED: ${COMMERCIAL_AI_ENABLED:-false}
+      # Planos com cota de respostas da IA (chaves de commercial_plans, separadas por vírgula)
+      COMMERCIAL_AI_REPLY_PLAN_KEYS: ${COMMERCIAL_AI_REPLY_PLAN_KEYS:-}
       # Eventos internos para o n8n (VETOR-CHAT-10.2): só rede Docker, assinados por HMAC
       N8N_EVENTS_URL: ${VETORLEADS_N8N_EVENTS_URL:-http://n8n:5678/webhook/vetorleads-events}
       N8N_EVENTS_SECRET: ${VETORLEADS_N8N_EVENTS_SECRET:-}
-      # Mesmo SMTP institucional do VetorOS (senha só em ABRASIL_MAIL_PASSWORD no .env da VPS).
-      MAIL_MAILER: smtp
-      MAIL_HOST: ${ABRASIL_MAIL_HOST:-smtp.hostinger.com}
-      MAIL_PORT: ${ABRASIL_MAIL_PORT:-465}
-      MAIL_USERNAME: ${ABRASIL_MAIL_USERNAME:-contato@abrasilsistemas.com.br}
-      MAIL_PASSWORD: ${ABRASIL_MAIL_PASSWORD:-}
-      MAIL_FROM_ADDRESS: ${ABRASIL_MAIL_FROM_ADDRESS:-contato@abrasilsistemas.com.br}
       MAIL_FROM_NAME: VetorLeads
       # Página de cadastro do VetorSales usada no link de indicação (VETORLEADS-SALES-CADASTRO-02)
       VETORSALES_REGISTER_URL: ${VETORSALES_REGISTER_URL:-}
       # Página de cadastro do VetorOS usada no link de indicação (VETOROS-LEADS-INTEGRATION)
       VETOROS_REGISTER_URL: ${VETOROS_REGISTER_URL:-}
+      # Catálogo nacional de CNPJs (vetor-catalogo-cnpj no srv2258824), só pelo túnel WireGuard wg-catalogo (10.88.0.1)
+      CNPJ_CATALOG_URL: ${VETORLEADS_CNPJ_CATALOG_URL:-}
     volumes: [./volumes/vetorleads:/var/www/html/storage/app/public, vetorleads-build:/var/www/html/public/build]
     depends_on: {mysql: {condition: service_healthy}, waha: {condition: service_healthy}}
     networks: [infra-abrasil-network]
@@ -259,7 +267,7 @@ services:
     restart: unless-stopped
     env_file: ./gateway/vetorsales/.env.example
     environment:
-      <<: *laravel-environment
+      <<: [*laravel-environment, *abrasil-mail]
       APP_NAME: VetorSales
       APP_ENV: production
       APP_URL: ${VETORSALES_APP_URL:-http://vetorsales.localhost}
@@ -274,7 +282,7 @@ services:
       VETORCHAT_WIDGET_KEY: ${VETORCHAT_WIDGET_KEY:-}
       # Destinatário do formulário de contato do site público
       MAIL_CONTACT_RECIPIENT: contato@abrasilsistemas.com.br
-    volumes: [./volumes/vetorsales:/var/www/html/storage/app/public, vetorsales-build:/var/www/html/public/build]
+    volumes: [./volumes/vetorsales:/var/www/html/storage/app/public, ./volumes/vetorsales-fiscal:/var/www/html/storage/app/private/fiscal, vetorsales-build:/var/www/html/public/build]
     depends_on: {mysql: {condition: service_healthy}}
     networks: [infra-abrasil-network]
     healthcheck: {test: ["CMD-SHELL", "php-fpm -t >/dev/null 2>&1"], interval: 15s, timeout: 5s, retries: 5}
@@ -289,7 +297,7 @@ services:
     build: {context: ./gateway/vetorsmart, dockerfile: Dockerfile}
     restart: unless-stopped
     environment:
-      <<: *laravel-environment
+      <<: [*laravel-environment, *abrasil-mail]
       APP_NAME: VetorSmart
       APP_ENV: production
       APP_DEBUG: "false"
@@ -313,7 +321,6 @@ services:
       # Proxy confiável: o nginx do stack (rede Docker interna)
       PLATFORM_TRUSTED_PROXIES: ${VETORSMART_TRUSTED_PROXIES:-172.18.0.0/16}
       SESSION_SECURE_COOKIE: "true"
-      MAIL_MAILER: ${VETORSMART_MAIL_MAILER:-log}
       ASSISTANT_PROVIDER: ${VETORSMART_ASSISTANT_PROVIDER:-none}
       ASSISTANT_PROVIDER_API_KEY: ${VETORSMART_ASSISTANT_PROVIDER_API_KEY:-}
     volumes: [./volumes/vetorsmart:/var/www/html/storage/app/public, ./volumes/vetorsmart-websites:/var/www/html/storage/app/private/websites, vetorsmart-build:/var/www/html/public/build, ./volumes/vetorsmart-logs/web:/var/www/html/storage/logs]
@@ -332,6 +339,53 @@ services:
     extends: {service: vetorsmart}
     volumes: [./volumes/vetorsmart-logs/scheduler:/var/www/html/storage/logs]
     command: php artisan schedule:work
+  a1-monitor:
+    # A1 Monitor (gateway/monitor = brasilgb/vetormonitor). Painel interno: lê as conexões WhatsApp do
+    # VetorLeads e do VetorOS pelas rotas internas do nginx (vetorleads-internal/vetoros-internal) e o
+    # health check do VetorSales, VetorSmart e VetorFlex (vetorsales-/vetorsmart-/vetorflex-internal).
+    build:
+      context: ./gateway/monitor
+      dockerfile: ../../docker/monitor/Dockerfile
+      additional_contexts: {infra: ./docker/monitor}
+    image: a1-monitor:main-d6970d0
+    pull_policy: never
+    restart: unless-stopped
+    env_file: ./gateway/monitor/.env.example
+    environment:
+      <<: *abrasil-mail
+      APP_NAME: "A1 Monitor"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${A1_MONITOR_APP_KEY:?configure A1_MONITOR_APP_KEY in .env}
+      APP_URL: ${A1_MONITOR_APP_URL:-https://monitor.abrasilsistemas.com.br}
+      APP_LOCALE: pt_BR
+      APP_FALLBACK_LOCALE: pt_BR
+      LOG_LEVEL: warning
+      DB_CONNECTION: mysql
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_DATABASE: a1monitor
+      DB_USERNAME: a1monitor_user
+      DB_PASSWORD: ${A1_MONITOR_DB_PASSWORD:?configure A1_MONITOR_DB_PASSWORD in .env}
+      SESSION_DRIVER: database
+      SESSION_SECURE_COOKIE: "true"
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      A1_MONITOR_MODE: live
+      A1_MONITOR_POLL_SECONDS: ${A1_MONITOR_POLL_SECONDS:-30}
+      A1_VETORLEADS_URL: http://vetorleads-internal
+      A1_VETORLEADS_TOKEN: ${VETORLEADS_A1_MONITOR_API_TOKEN:-}
+      A1_VETOROS_URL: http://vetoros-internal
+      A1_VETOROS_TOKEN: ${VETOROS_A1_MONITOR_API_TOKEN:-}
+      # Visão Produtos: health check (GET /up) pela rede interna. Vazio = "Sem integração".
+      A1_VETORSALES_URL: ${A1_VETORSALES_URL-http://vetorsales-internal}
+      A1_VETORSMART_URL: ${A1_VETORSMART_URL-http://vetorsmart-internal}
+      A1_VETORFLEX_URL: ${A1_VETORFLEX_URL-http://vetorflex-internal}
+    volumes: [a1-monitor-build:/var/www/html/public/build]
+    depends_on: {mysql: {condition: service_healthy}}
+    networks: [infra-abrasil-network]
+    healthcheck: {test: ["CMD-SHELL", "php-fpm -t >/dev/null 2>&1"], interval: 15s, timeout: 5s, retries: 5}
+    logging: *default-logging
   nginx:
     image: nginx:1.27-alpine
     restart: unless-stopped
@@ -353,6 +407,8 @@ services:
       - vetorleads-build:/var/www/vetorleads/build:ro
       - vetorsales-build:/var/www/vetorsales/build:ro
       - ./gateway/vetorsmart/public:/var/www/vetorsmart/public:ro
+      - ./gateway/monitor/public:/var/www/a1-monitor/public:ro
+      - a1-monitor-build:/var/www/a1-monitor/build:ro
       - vetorsmart-build:/var/www/vetorsmart/build:ro
       - ./volumes/vetorsmart:/var/www/vetorsmart/storage:ro
       - ./volumes/vetorsales:/var/www/vetorsales/storage:ro
@@ -360,7 +416,10 @@ services:
       - ./volumes/certbot/conf:/etc/letsencrypt:ro
       - ./volumes/certbot/www:/var/www/certbot:ro
     depends_on: [vetoros, abrasilsistema, desgarrados, vetorleads, vetorsales, vetorsmart, n8n]
-    networks: [infra-abrasil-network]
+    networks:
+      infra-abrasil-network:
+        # Só a rede Docker: o A1 Monitor lê as rotas internas por estes nomes (server blocks em apps.conf)
+        aliases: [vetorleads-internal, vetoros-internal, vetorsales-internal, vetorsmart-internal, vetorflex-internal]
     healthcheck: {test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/healthz"], interval: 15s, timeout: 5s, retries: 5}
     logging: *default-logging
   certbot:
@@ -379,3 +438,4 @@ volumes:
   vetorleads-build:
   vetorsales-build:
   vetorsmart-build:
+  a1-monitor-build:

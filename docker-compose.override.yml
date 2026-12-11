@@ -59,13 +59,13 @@ services:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
       - ./volumes/vetorml-knowledge:/run/vetorml-knowledge:ro
       - ./volumes/vetorml-commercial:/run/vetorml-commercial:ro
-    image: vetorleads:feat-e181d00
+    image: vetorleads:main-5350b45
     pull_policy: never
   vetorleads-worker:
     environment:
       <<: *vetorml-shadow
       SUPPORT_AUTOMATION_WHATSAPP_DELIVERY_ENABLED: "false"
-    image: vetorleads:feat-e181d00
+    image: vetorleads:main-5350b45
     pull_policy: never
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
@@ -82,7 +82,7 @@ services:
     environment:
       <<: *vetorml-shadow
       SUPPORT_AUTOMATION_WHATSAPP_DELIVERY_ENABLED: "false"
-    image: vetorleads:feat-e181d00
+    image: vetorleads:main-5350b45
     pull_policy: never
     volumes:
       - ./volumes/vetorml-shadow:/run/vetorml-shadow:ro
@@ -97,21 +97,21 @@ services:
       start_period: 20s
 
   vetoros:
-    image: vetoros:main-05b16a18
+    image: vetoros:main-3829be5a
     pull_policy: never
     environment:
       <<: *vetoros-knowledge
     volumes:
       - ./volumes/vetorml-knowledge-vetoros:/run/vetorml-knowledge:ro
   vetoros-worker:
-    image: vetoros:main-05b16a18
+    image: vetoros:main-3829be5a
     pull_policy: never
     environment:
       <<: *vetoros-knowledge
     volumes:
       - ./volumes/vetorml-knowledge-vetoros:/run/vetorml-knowledge:ro
   vetoros-scheduler:
-    image: vetoros:main-05b16a18
+    image: vetoros:main-3829be5a
     pull_policy: never
     environment:
       <<: *vetoros-knowledge

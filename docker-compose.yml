@@ -347,11 +347,11 @@ services:
       context: ./gateway/monitor
       dockerfile: ../../docker/monitor/Dockerfile
       additional_contexts: {infra: ./docker/monitor}
-    image: a1-monitor:main-d6970d0
+    image: a1-monitor:main-0b990e6
     pull_policy: never
     restart: unless-stopped
     env_file: ./gateway/monitor/.env.example
-    environment:
+    environment: &a1-monitor-env
       <<: *abrasil-mail
       APP_NAME: "A1 Monitor"
       APP_ENV: production
@@ -381,10 +381,27 @@ services:
       A1_VETORSALES_URL: ${A1_VETORSALES_URL-http://vetorsales-internal}
       A1_VETORSMART_URL: ${A1_VETORSMART_URL-http://vetorsmart-internal}
       A1_VETORFLEX_URL: ${A1_VETORFLEX_URL-http://vetorflex-internal}
+      # Certificados conferidos no próprio nginx (SNI) pelo coletor; alerta com menos de 14 dias.
+      A1_MONITOR_TLS_DOMAINS: ${A1_MONITOR_TLS_DOMAINS:-vetoros.com.br,vetorsales.com.br,vetorsmart.com.br,vetorflex.com.br,vetorleads.com.br,vetorpet.com.br,abrasilsistemas.com.br,monitor.abrasilsistemas.com.br,n8n.abrasilsistemas.com.br,waha.abrasilsistemas.com.br,phpmyadmin.abrasilsistemas.com.br,desgarrados.com.br}
+      # E-mail(s) para alertas críticos/avisos (vírgula separa). Vazio = só no painel.
+      A1_MONITOR_ALERT_EMAIL: ${A1_MONITOR_ALERT_EMAIL:-}
     volumes: [a1-monitor-build:/var/www/html/public/build]
     depends_on: {mysql: {condition: service_healthy}}
     networks: [infra-abrasil-network]
     healthcheck: {test: ["CMD-SHELL", "php-fpm -t >/dev/null 2>&1"], interval: 15s, timeout: 5s, retries: 5}
+    logging: *default-logging
+  a1-monitor-scheduler:
+    # Coletor do A1 Monitor (monitor:collect a cada minuto): histórico de disponibilidade, servidor,
+    # certificados e alertas. Usa a MESMA imagem do a1-monitor (sem build próprio, não fica defasado).
+    image: a1-monitor:main-0b990e6
+    pull_policy: never
+    restart: unless-stopped
+    env_file: ./gateway/monitor/.env.example
+    environment: *a1-monitor-env
+    entrypoint: ["php", "artisan", "schedule:work"]
+    user: www-data
+    depends_on: {mysql: {condition: service_healthy}, a1-monitor: {condition: service_started}}
+    networks: [infra-abrasil-network]
     logging: *default-logging
   nginx:
     image: nginx:1.27-alpine

@@ -347,7 +347,7 @@ services:
       context: ./gateway/monitor
       dockerfile: ../../docker/monitor/Dockerfile
       additional_contexts: {infra: ./docker/monitor}
-    image: a1-monitor:main-0b990e6
+    image: a1-monitor:main-617b66f
     pull_policy: never
     restart: unless-stopped
     env_file: ./gateway/monitor/.env.example
@@ -385,6 +385,9 @@ services:
       A1_MONITOR_TLS_DOMAINS: ${A1_MONITOR_TLS_DOMAINS:-vetoros.com.br,vetorsales.com.br,vetorsmart.com.br,vetorflex.com.br,vetorleads.com.br,vetorpet.com.br,abrasilsistemas.com.br,monitor.abrasilsistemas.com.br,n8n.abrasilsistemas.com.br,waha.abrasilsistemas.com.br,phpmyadmin.abrasilsistemas.com.br,desgarrados.com.br}
       # E-mail(s) para alertas críticos/avisos (vírgula separa). Vazio = só no painel.
       A1_MONITOR_ALERT_EMAIL: ${A1_MONITOR_ALERT_EMAIL:-}
+      # Containers acompanhados pelo coletor (via a1-docker-proxy, só leitura), por projeto do compose.
+      A1_MONITOR_DOCKER_URL: http://a1-docker-proxy:2375
+      A1_MONITOR_CONTAINER_PROJECTS: ${A1_MONITOR_CONTAINER_PROJECTS:-infra-abrasil,vetorflex}
     volumes: [a1-monitor-build:/var/www/html/public/build]
     depends_on: {mysql: {condition: service_healthy}}
     networks: [infra-abrasil-network]
@@ -393,15 +396,27 @@ services:
   a1-monitor-scheduler:
     # Coletor do A1 Monitor (monitor:collect a cada minuto): histórico de disponibilidade, servidor,
     # certificados e alertas. Usa a MESMA imagem do a1-monitor (sem build próprio, não fica defasado).
-    image: a1-monitor:main-0b990e6
+    image: a1-monitor:main-617b66f
     pull_policy: never
     restart: unless-stopped
     env_file: ./gateway/monitor/.env.example
     environment: *a1-monitor-env
     entrypoint: ["php", "artisan", "schedule:work"]
     user: www-data
-    depends_on: {mysql: {condition: service_healthy}, a1-monitor: {condition: service_started}}
-    networks: [infra-abrasil-network]
+    depends_on: {mysql: {condition: service_healthy}, a1-monitor: {condition: service_started}, a1-docker-proxy: {condition: service_started}}
+    networks: [infra-abrasil-network, a1-monitor-docker]
+    logging: *default-logging
+  a1-docker-proxy:
+    # Leitura dos containers para o coletor do A1 Monitor. Só GET de lista/inspect passa
+    # (docker/monitor/docker-proxy.conf); rede interna sem saída, alcançável só pelo scheduler.
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./docker/monitor/docker-proxy.conf:/etc/nginx/nginx.conf:ro
+    networks: [a1-monitor-docker]
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx]
     logging: *default-logging
   nginx:
     image: nginx:1.27-alpine
@@ -448,6 +463,8 @@ services:
     networks: [infra-abrasil-network]
 networks:
   infra-abrasil-network: {name: infra-abrasil-network}
+  # Só o a1-monitor-scheduler e o a1-docker-proxy; internal = sem acesso externo.
+  a1-monitor-docker: {internal: true}
 volumes:
   vetoros-build:
   abrasilsistema-build:
